@@ -1,23 +1,31 @@
 # PMGate Narrate
 
-Build standalone HTML reports from local JSON evidence. Narrate pins source files by SHA-256, records the evidence behind each claim, and verifies HTML by regenerating it from the saved definition.
+Turn local JSON evidence into standalone HTML reports. Narrate records the source and SHA-256 digest behind each claim and can replay an export against the saved definition.
 
-## Windows desktop
+## Build and launch on Windows
 
-Build from the repository root with the .NET 10 SDK:
+Use the .NET 10 SDK to build. To run the desktop app, install the .NET 10
+Desktop Runtime and Python 3.11 or later. Set `REPORTFORGE_PYTHON` to the full path
+of the Python executable if it is outside your PATH.
+
+From the repository root, run:
 
 ```powershell
 dotnet publish desktop/ReportForge.Desktop.csproj -c Release --self-contained false
 .\desktop\bin\Release\net10.0-windows\publish\ReportForge.Desktop.exe
 ```
 
-Keep the published folder together. The target machine needs the .NET 10
-Desktop Runtime and Python 3.11 or later. Set `REPORTFORGE_PYTHON` if you need
-to select a specific Python executable.
+Keep the files in the published folder together.
 
-Open `examples/review/definition.json`. Choose **Export HTML**, then **Verify HTML** to replay the export. The example shows 17 observed items and an unknown expected count. To change the title, use **Set title** and save a new definition beside the evidence before exporting.
+## Try the included example
 
-## Command line
+1. Choose **Open definition** and select [the sample definition](examples/review/definition.json). Keep [its evidence file](examples/review/count.json) in the same folder.
+2. Choose **Export HTML** and select a new filename. The report shows **17 observed items** and an **Unknown** expected count.
+3. Choose **Verify HTML**, select the export, and confirm **Report matched**.
+
+To customize the title, enter it in **New report title**, choose **Set title**, and save a new definition beside the evidence before exporting.
+
+## Run from the command line
 
 ```powershell
 python -B reportforge.py check examples/review/definition.json
@@ -25,18 +33,15 @@ python -B reportforge.py build examples/review/definition.json report.html
 python -B reportforge.py verify examples/review/definition.json report.html
 ```
 
-Keep the definition and evidence in their original relative layout. A matched replay confirms the HTML agrees with the definition and pinned sources. It provides no independent review of the claims.
+A matched replay confirms that the HTML agrees with the saved definition and its pinned evidence. Review the claims before sharing the report.
 
-## Tests
-
-Run the tests that use synthetic inputs from a fresh checkout:
+## Run the tests
 
 ```powershell
 python -B -m unittest test_smoke -v
 ```
 
-The public repository includes synthetic examples. The optional archive
-parity checks require separately supplied research fixtures.
+The commands above use the included source or synthetic data. Archive-backed test fixtures are maintained separately.
 
 ## License
 
