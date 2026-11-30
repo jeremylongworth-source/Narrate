@@ -17,6 +17,10 @@ dotnet publish desktop/ReportForge.Desktop.csproj -c Release --self-contained fa
 
 Keep the files in the published folder together.
 
+Use **Help (F1)** in the desktop app for an offline quick start. The
+[Narrate wiki](https://github.com/jeremylongworth-source/Narrate/wiki) covers
+additional workflows and command-line examples.
+
 ## Try the included example
 
 1. Choose **Open definition** and select [the sample definition](examples/review/definition.json). Keep [its evidence file](examples/review/count.json) in the same folder.

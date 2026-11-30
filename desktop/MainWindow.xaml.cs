@@ -7,12 +7,16 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation.Peers;
+using System.Windows.Input;
 using Microsoft.Win32;
 
 namespace ReportForge.Desktop;
 
 public partial class MainWindow : Window
 {
+    private void ShowHelp(object sender, ExecutedRoutedEventArgs e) =>
+        new HelpWindow { Owner = this }.ShowDialog();
+
     private const int Limit = 1048576;
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true };
     private string? definitionPath;
