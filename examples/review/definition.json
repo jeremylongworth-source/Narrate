@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "execution_allowed": false,
+  "report_id": "example-count",
+  "title": "Synthetic count review",
+  "as_of": "2026-11-28T00:00:00Z",
+  "commentary": [],
+  "sources": [{
+    "id": "count",
+    "path": "count.json",
+    "payload_sha256": "f9516b72ca0025a891cf8580d7bb4ffa5ab62a5bc55800e8e88218ef32d8e314",
+    "record_id": "count-17",
+    "native_status": "synthetic",
+    "source_created_at": null,
+    "producer": {"id": "example"},
+    "native_contract": {"version": "1"},
+    "gaps": [],
+    "review_requirements": [],
+    "provenance_refs": [],
+    "claims": [
+      {"label": "Observed count", "pointer": "/observed", "unit": "items"},
+      {"label": "Expected count", "pointer": "/expected"}
+    ]
+  }]
+}

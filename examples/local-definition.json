@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "execution_allowed": false,
+  "report_id": "local-inventory-review",
+  "title": "Local inventory evidence review",
+  "as_of": "2026-11-27T23:00:00Z",
+  "commentary": [],
+  "sources": [
+    {
+      "id": "calc",
+      "path": "reference/calc/payload.json",
+      "payload_sha256": "5b54e26dcefc4c000336c42272864b8882f3635c0818c0c1aa1e58540195e12f",
+      "record_id": "synthetic-inventory-calculation",
+      "native_status": "synthetic calculation record",
+      "source_created_at": null,
+      "producer": {"id": "APP-003"},
+      "native_contract": {"version": "0.2.0"},
+      "gaps": ["The example does not supply a source creation timestamp."],
+      "review_requirements": ["Confirm the calculation inputs before relying on the result."],
+      "provenance_refs": ["APP-010 research fixture reference/calc/payload.json"],
+      "claims": [
+        {"label": "Recorded reorder point", "pointer": "/calculation/results/operating/display_decimal", "unit": "item"},
+        {"label": "Source creation timestamp", "pointer": "/created_at"}
+      ]
+    }
+  ]
+}
