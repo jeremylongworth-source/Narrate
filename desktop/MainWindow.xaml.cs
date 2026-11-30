@@ -17,6 +17,12 @@ public partial class MainWindow : Window
     private void ShowHelp(object sender, ExecutedRoutedEventArgs e) =>
         new HelpWindow { Owner = this }.ShowDialog();
 
+    private void FocusStatusOnF6(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F6 && Keyboard.Modifiers == ModifierKeys.None)
+            e.Handled = Status.Focus();
+    }
+
     private const int Limit = 1048576;
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true };
     private string? definitionPath;
