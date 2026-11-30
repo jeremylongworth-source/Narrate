@@ -14,8 +14,18 @@ namespace ReportForge.Desktop;
 
 public partial class MainWindow : Window
 {
-    private void ShowHelp(object sender, ExecutedRoutedEventArgs e) =>
-        new HelpWindow { Owner = this }.ShowDialog();
+    private async void ShowHelp(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (new HelpWindow { Owner = this }.ShowDialog() != true) return;
+        if (operationRunning)
+        {
+            Announce("Wait for the current operation to finish before loading the example.");
+            Status.Focus();
+            return;
+        }
+
+        if (CanDiscard()) await LoadDefinition(HelpWindow.ExamplePath);
+    }
 
     private void FocusStatusOnF6(object sender, KeyEventArgs e)
     {
@@ -72,22 +82,23 @@ public partial class MainWindow : Window
     {
         if (!CanDiscard()) return;
         var path = Pick("Open a report definition", "JSON files (*.json)|*.json");
-        if (path is null) return;
-        await Execute(async () =>
-        {
-            var raw = await ReadBounded(path);
-            var json = new UTF8Encoding(false, true).GetString(raw);
-            var document = JsonNode.Parse(json)!.AsObject();
-            var sources = SourceOptions(document);
-            root = Path.GetDirectoryName(path)!;
-            definitionPath = path;
-            Definition.Text = savedText = json;
-            UpdateDefinitionLocation();
-            SetSources(sources);
-            ClearEntryFields();
-            Announce("Definition loaded.");
-        });
+        if (path is not null) await LoadDefinition(path);
     }
+
+    private Task LoadDefinition(string path) => Execute(async () =>
+    {
+        var raw = await ReadBounded(path);
+        var json = new UTF8Encoding(false, true).GetString(raw);
+        var document = JsonNode.Parse(json)!.AsObject();
+        var sources = SourceOptions(document);
+        root = Path.GetDirectoryName(path)!;
+        definitionPath = path;
+        Definition.Text = savedText = json;
+        UpdateDefinitionLocation();
+        SetSources(sources);
+        ClearEntryFields();
+        Announce("Definition loaded.");
+    });
 
     private async void SaveDefinition(object sender, RoutedEventArgs e) => await Execute(async () =>
     {
@@ -231,7 +242,10 @@ public partial class MainWindow : Window
     {
         RequireFinishedEntries();
         var definition = await RequireSaved();
-        var html = PickNew("Export standalone HTML", "HTML files (*.html)|*.html", ".html", RequireRoot());
+        var folder = definition == HelpWindow.ExamplePath
+            ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            : RequireRoot();
+        var html = PickNew("Export standalone HTML", "HTML files (*.html)|*.html", ".html", folder);
         if (html is null) return;
         Announce("Exporting the HTML report…");
         await Engine.Run("build", definition, html);

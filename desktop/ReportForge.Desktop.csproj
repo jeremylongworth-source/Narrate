@@ -12,5 +12,7 @@
   <ItemGroup>
     <None Include="../reportforge.py" Link="reportforge.py" CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest"/>
+    <None Include="../examples/review/definition.json;../examples/review/count.json" Link="examples/review/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>
