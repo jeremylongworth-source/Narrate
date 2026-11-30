@@ -2,13 +2,19 @@
 
 Turn local JSON evidence into standalone HTML reports. Narrate records the source and SHA-256 digest behind each claim and can replay an export against the saved definition.
 
-## Build and launch on Windows
+## Run from a Windows ZIP
 
-Use the .NET 10 SDK to build. To run the desktop app, install the .NET 10
-Desktop Runtime and Python 3.11 or later. Set `REPORTFORGE_PYTHON` to the full path
-of the Python executable if it is outside your PATH.
+If you received a Windows ZIP, choose **Extract All** and keep the files
+together. Open the extracted folder and launch **ReportForge.Desktop.exe**.
+Follow `Start here.txt` for setup. The app uses Python 3.11 or later.
+ZIPs that omit the .NET runtime require the .NET 10 Desktop Runtime.
 
-From the repository root, run:
+## Build from source
+
+Use the .NET 10 SDK to build. The folder produced by these commands uses
+the .NET 10 Desktop Runtime and Python 3.11 or later.
+
+Run these commands from the repository root.
 
 ```powershell
 dotnet publish desktop/ReportForge.Desktop.csproj -c Release --self-contained false
@@ -17,15 +23,19 @@ dotnet publish desktop/ReportForge.Desktop.csproj -c Release --self-contained fa
 
 Keep the files in the published folder together.
 
-Use **Help (F1)** for an offline quick start. Select **Load example** to open
-the bundled files. Use **Check setup** to diagnose Python or **Choose Python…**
-to select an installed interpreter. The
-[Narrate wiki](https://github.com/jeremylongworth-source/Narrate/wiki) covers
-additional workflows and command-line examples.
+## Help and examples
+
+Press **F1** to open Help. **Load example** opens the bundled sample.
+Use **Check setup** to check Python or **Choose Python…** to select an
+installed interpreter. Press **F6** to focus the latest status message.
+
+[Setup and troubleshooting](https://github.com/jeremylongworth-source/Narrate/wiki/Getting-Started) ·
+[Common use cases](https://github.com/jeremylongworth-source/Narrate/wiki/Common-Use-Cases) ·
+[Keyboard and accessibility](https://github.com/jeremylongworth-source/Narrate/wiki/Keyboard-and-Accessibility)
 
 ## Try the included example
 
-1. Choose **Open definition** and select [the sample definition](examples/review/definition.json). Keep [its evidence file](examples/review/count.json) in the same folder.
+1. In **Help (F1)**, choose **Load example**. To browse manually, open [the sample definition](examples/review/definition.json) with [its evidence file](examples/review/count.json) beside it.
 2. Choose **Export HTML** and select a new filename. The report shows **17 observed items** and an **Unknown** expected count.
 3. Choose **Verify HTML**, select the export, and confirm **Report matched**.
 
