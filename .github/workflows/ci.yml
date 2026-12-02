@@ -1,0 +1,169 @@
+name: Narrate CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-regression:
+    name: Windows / Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - name: Checkout Narrate
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run standalone regression suite
+        shell: pwsh
+        run: |
+          python --version
+          python -B -m unittest test_smoke test_narrate_rendering -v
+          if ($LASTEXITCODE -ne 0) { throw 'Narrate regression failed' }
+
+  desktop-build:
+    name: Windows / .NET 10 desktop
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Narrate
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Configure .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Select .NET 10 SDK
+        shell: pwsh
+        run: |
+          $sdk = dotnet --list-sdks |
+            Where-Object { $_ -match '^10[.]0[.][0-9]+ [[]' } |
+            ForEach-Object { [version](($_ -split ' ')[0]) } |
+            Sort-Object -Descending | Select-Object -First 1
+          if (-not $sdk) { throw '.NET 10 SDK not found' }
+          if (Test-Path global.json) { throw 'Existing SDK configuration requires review' }
+          @{ sdk = @{ version = $sdk.ToString(); rollForward = 'disable' } } |
+            ConvertTo-Json -Depth 3 | Set-Content global.json -Encoding utf8NoBOM
+          $selected = dotnet --version
+          if ($LASTEXITCODE -ne 0 -or $selected -cne $sdk.ToString()) {
+            throw 'Unexpected .NET SDK selected'
+          }
+          Write-Host "Selected .NET SDK: $selected"
+      - name: Restore desktop dependencies
+        run: dotnet restore desktop/ReportForge.Desktop.csproj
+      - name: Publish desktop application
+        run: >
+          dotnet publish desktop/ReportForge.Desktop.csproj
+          -c Release --self-contained false --no-restore -o publish
+      - name: Validate published application and report profiles
+        shell: pwsh
+        run: |
+          @'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit('FAIL: ' + message)
+              print('PASS:', message)
+
+          publish = Path('publish').resolve()
+          for name in ('ReportForge.Desktop.exe', 'ReportForge.Desktop.dll',
+                       'ReportForge.Desktop.deps.json', 'ReportForge.Desktop.runtimeconfig.json',
+                       'reportforge.py', 'examples/review/definition.json', 'examples/review/count.json'):
+              require((publish / name).is_file(), 'Published file: ' + name)
+          for name in ('reportforge.py', 'examples/review/definition.json', 'examples/review/count.json'):
+              require((publish / name).read_bytes() == Path(name).read_bytes(),
+                      'Published bytes match source: ' + name)
+          config = json.loads((publish / 'ReportForge.Desktop.runtimeconfig.json').read_bytes())
+          require(config['runtimeOptions']['tfm'] == 'net10.0', 'Published .NET 10 runtime target')
+
+          engine = publish / 'reportforge.py'
+          def run(expected, *args):
+              result = subprocess.run([sys.executable, '-B', str(engine), *map(str, args)],
+                                      capture_output=True, timeout=30)
+              require(result.returncode == expected,
+                      f'{args[0]} exit {expected}, actual {result.returncode}: '
+                      f'{result.stdout!r} {result.stderr!r}' if result.returncode != expected
+                      else f'{args[0]} exit {expected}')
+              return result.stdout
+
+          raw = (publish / 'examples/review/definition.json').read_bytes()
+          source_bytes = (publish / 'examples/review/count.json').read_bytes()
+          require(sha256(source_bytes).hexdigest() ==
+                  'f9516b72ca0025a891cf8580d7bb4ffa5ab62a5bc55800e8e88218ef32d8e314',
+                  'Historical source digest')
+          with tempfile.TemporaryDirectory(prefix='narrate-ci-') as folder:
+              root = Path(folder)
+              evidence = root / 'count.json'
+              evidence.write_bytes(source_bytes)
+              definition = root / 'legacy.json'
+              lf = raw.replace(b'\r\n', b'\n')
+              for label, data, expected in (
+                  ('lf', lf, '185ee7e13829e4c63b91557a5e160aa1addc682786f8ccc139546940eb4be38b'),
+                  ('crlf', lf.replace(b'\n', b'\r\n'), 'b4d78a2cffd6266f077402251546f713c1c7d4ff2085fd14f6a99e43f536bf74'),
+              ):
+                  definition.write_bytes(data)
+                  report = root / (label + '.html')
+                  run(0, 'build', definition, report)
+                  require(sha256(report.read_bytes()).hexdigest() == expected,
+                          'Historical HTML digest: ' + label)
+                  require(json.loads(run(0, 'verify', definition, report)) ==
+                          {'status': 'matched', 'html_sha256': expected}, 'Historical replay: ' + label)
+
+              branded = root / 'branded.json'
+              document = json.loads(raw)
+              document.update(version='0.2.1', render_profile='evidence-narrative-v1')
+              branded.write_bytes(json.dumps(document, ensure_ascii=False).encode('utf-8'))
+              before = branded.read_bytes()
+              report, replay = root / 'branded.html', root / 'replay.html'
+              run(0, 'build', branded, report)
+              run(0, 'build', branded, replay)
+              html = report.read_bytes()
+              digest = sha256(html).hexdigest()
+              require(html == replay.read_bytes(), 'Branded deterministic replay')
+              require(json.loads(run(0, 'check', branded)) ==
+                      {'status': 'valid', 'html_sha256': digest}, 'Branded check digest')
+              require(json.loads(run(0, 'verify', branded, report)) ==
+                      {'status': 'matched', 'html_sha256': digest}, 'Branded verification digest')
+              for token in (b'PMGate Narrate', b'evidence-narrative-v1', b'17 items', b'Unknown',
+                            b'Generated, unreviewed', b'Operational execution is not authorized.',
+                            b'payload_digest_only', b'@media print'):
+                  require(token in html, 'Branded report content: ' + token.decode())
+              run(2, 'verify', branded, root / 'crlf.html')
+              run(2, 'verify', definition, report)
+              run(2, 'build', branded, report)
+              require(report.read_bytes() == html, 'Existing report preserved')
+              require(branded.read_bytes() == before and evidence.read_bytes() == source_bytes,
+                      'Definition and evidence preserved')
+              evidence.write_bytes(b'{"observed":18}\n')
+              run(2, 'verify', branded, report)
+              rejected = root / 'rejected.html'
+              run(2, 'build', branded, rejected)
+              require(not rejected.exists(), 'Changed evidence cannot produce report')
+              require(report.read_bytes() == html, 'Verified report bytes unchanged after failed operations')
+          '@ | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Published application validation failed' }

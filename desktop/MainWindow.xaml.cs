@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     private (string Definition, string Html)? lastExport;
 
     private bool operationRunning;
+    private int currentPresentation = -1;
 
     public MainWindow()
     {
@@ -68,7 +69,8 @@ public partial class MainWindow : Window
         savedText = null;
         Definition.Text = new JsonObject
         {
-            ["version"] = "0.2.0", ["execution_allowed"] = false, ["report_id"] = "local-report",
+            ["version"] = "0.2.1", ["render_profile"] = "evidence-narrative-v1",
+            ["execution_allowed"] = false, ["report_id"] = "local-report",
             ["title"] = "Local evidence review", ["as_of"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
             ["commentary"] = new JsonArray(), ["sources"] = new JsonArray()
         }.ToJsonString(Pretty);
@@ -103,6 +105,7 @@ public partial class MainWindow : Window
     private async void SaveDefinition(object sender, RoutedEventArgs e) => await Execute(async () =>
     {
         RequireAppliedTitle();
+        RequireAppliedPresentation();
         var folder = RequireRoot();
         var sources = SourceOptions(Parse());
         var content = Definition.Text;
@@ -131,6 +134,76 @@ public partial class MainWindow : Window
         SetDraft(document, Sources.SelectedValue as string);
         NewTitle.Clear();
         Announce($"Report title set to {title}. Save the definition to keep the change.");
+        return Task.CompletedTask;
+    });
+
+    private static int PresentationIndex(JsonObject document)
+    {
+        var version = document["version"]?.GetValue<string>();
+        var profile = document.ContainsKey("render_profile")
+            ? document["render_profile"]?.GetValue<string>() : "legacy-v1";
+        if (version == "0.2.1" && profile == "evidence-narrative-v1") return 0;
+        if (version == "0.2.0" && profile == "legacy-v1") return 1;
+        throw new InvalidOperationException("Unsupported report version or presentation profile.");
+    }
+
+    private void SyncPresentation(bool reset = false)
+    {
+        if (PresentationChoice is null || PresentationStatus is null) return;
+        int index = -1;
+        if (root is not null && Definition.Text.Length <= Limit)
+        {
+            try { index = PresentationIndex(Parse()); }
+            catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException) { }
+        }
+        if (reset || index != currentPresentation || index < 0)
+            PresentationChoice.SelectedIndex = index;
+        currentPresentation = index;
+        PresentationStatus.Text = index switch
+        {
+            0 => "Current draft: Evidence Narrative. Save a new definition after changing presentation.",
+            1 => "Current draft: Legacy. Historical exports retain their original presentation.",
+            _ => "No supported presentation in the current definition. Open or correct the definition."
+        };
+    }
+
+    private bool HasUnappliedPresentation() => currentPresentation >= 0 &&
+        PresentationChoice.SelectedIndex != currentPresentation;
+
+    private void RequireAppliedPresentation()
+    {
+        if (currentPresentation < 0)
+            throw new InvalidOperationException("Open or correct the definition before continuing.");
+        if (HasUnappliedPresentation())
+            throw new InvalidOperationException("Apply the selected presentation or select the current presentation before continuing.");
+    }
+
+    private async void ApplyPresentation(object sender, RoutedEventArgs e) => await Execute(() =>
+    {
+        RequireRoot();
+        var document = Parse();
+        var existing = PresentationIndex(document);
+        var selected = PresentationChoice.SelectedIndex;
+        if (selected != 0 && selected != 1)
+            throw new InvalidOperationException("Choose a supported report presentation.");
+        if (selected == existing)
+        {
+            Announce("The selected presentation is already applied. Definition unchanged.");
+            return Task.CompletedTask;
+        }
+        _ = SourceOptions(document);
+        if (selected == 0)
+        {
+            document["version"] = "0.2.1";
+            document["render_profile"] = "evidence-narrative-v1";
+        }
+        else
+        {
+            document["version"] = "0.2.0";
+            document.Remove("render_profile");
+        }
+        SetDraft(document, Sources.SelectedValue as string);
+        Announce("Presentation applied to the draft. Save a new definition before preview, export or verification. Earlier files are unchanged.");
         return Task.CompletedTask;
     });
 
@@ -245,7 +318,8 @@ public partial class MainWindow : Window
         var folder = definition == HelpWindow.ExamplePath
             ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
             : RequireRoot();
-        var html = PickNew("Export standalone HTML", "HTML files (*.html)|*.html", ".html", folder);
+        var html = PickNew("Export standalone HTML", "HTML files (*.html)|*.html", ".html", folder,
+            Path.GetFileNameWithoutExtension(definition) + ".html");
         if (html is null) return;
         Announce("Exporting the HTML report…");
         await Engine.Run("build", definition, html);
@@ -255,6 +329,7 @@ public partial class MainWindow : Window
 
     private async void Verify(object sender, RoutedEventArgs e) => await Execute(async () =>
     {
+        RequireFinishedEntries();
         var definition = await RequireSaved();
         var recent = lastExport is { } export && export.Definition == definition && File.Exists(export.Html)
             ? export.Html : null;
@@ -262,8 +337,14 @@ public partial class MainWindow : Window
             recent is null ? RequireRoot() : Path.GetDirectoryName(recent), Path.GetFileName(recent));
         if (html is null) return;
         Announce("Verifying the HTML report…");
-        using var result = JsonDocument.Parse(await Engine.Run("verify", definition, html));
-        Announce($"Report matched. SHA-256 {result.RootElement.GetProperty("html_sha256").GetString()}.");
+        string verification;
+        try { verification = await Engine.Run("verify", definition, html); }
+        catch (Exception error)
+        {
+            throw new InvalidOperationException($"Verification failed for {Path.GetFileName(html)} against {Path.GetFileName(definition)}: {error.Message}", error);
+        }
+        using var result = JsonDocument.Parse(verification);
+        Announce($"Report matched: {Path.GetFileName(html)}. SHA-256 {result.RootElement.GetProperty("html_sha256").GetString()}.");
     });
 
     private async Task<string> RequireSaved()
@@ -286,8 +367,11 @@ public partial class MainWindow : Window
         return buffer[..count];
     }
 
-    private void DefinitionChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) =>
+    private void DefinitionChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
         UpdateDefinitionLocation();
+        SyncPresentation();
+    }
 
     private void UpdateDefinitionLocation()
     {
@@ -309,11 +393,12 @@ public partial class MainWindow : Window
     private void RequireFinishedEntries()
     {
         RequireAppliedTitle();
+        RequireAppliedPresentation();
         if (HasUnfinishedEntries())
             throw new InvalidOperationException("Add or clear the unfinished claim or commentary, then try again.");
     }
 
-    private bool CanDiscard() => (Definition.Text == (savedText ?? "") && !HasUnfinishedEntries() && NewTitle.Text.Length == 0) ||
+    private bool CanDiscard() => (Definition.Text == (savedText ?? "") && !HasUnfinishedEntries() && NewTitle.Text.Length == 0 && !HasUnappliedPresentation()) ||
         MessageBox.Show(this, "Discard unsaved definition changes or unfinished entries?", Title, MessageBoxButton.YesNo,
                         MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
@@ -325,6 +410,7 @@ public partial class MainWindow : Window
         Unit.Clear();
         Author.Clear();
         Comment.Clear();
+        SyncPresentation(reset: true);
     }
 
     private JsonObject Parse() => JsonNode.Parse(Definition.Text)?.AsObject() ??
@@ -378,10 +464,10 @@ public partial class MainWindow : Window
         return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 
-    private string? PickNew(string title, string filter, string extension, string folder)
+    private string? PickNew(string title, string filter, string extension, string folder, string? filename = null)
     {
         var dialog = new SaveFileDialog { Title = title, Filter = filter, DefaultExt = extension,
-            AddExtension = true, OverwritePrompt = false, InitialDirectory = folder };
+            AddExtension = true, OverwritePrompt = false, InitialDirectory = folder, FileName = filename ?? "" };
         return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 

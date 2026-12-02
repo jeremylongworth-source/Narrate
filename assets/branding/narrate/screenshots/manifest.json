@@ -1,0 +1,163 @@
+{
+  "version": "1.0",
+  "product": "PMGate Narrate",
+  "sprint": "NAR-BRAND-001",
+  "report_sha256": "e754413f9fec68f39ababcfb66a016f368a4cd3a641456d2f9238a74ed8a7e94",
+  "historical_html_sha256": "b4d78a2cffd6266f077402251546f713c1c7d4ff2085fd14f6a99e43f536bf74",
+  "screenshots": [
+    {
+      "file": "01-report-authoring.png",
+      "description": "Narrate editing the integrated inventory report definition; source digest validation succeeded.",
+      "original_filename": "c(3).webp",
+      "original_sha256": "9eddc8cd6f88828bd5f0835b7935533c6af42115bba31fc46119694b072a464d",
+      "original_dimensions": [
+        1940,
+        1354
+      ],
+      "crop_box": [
+        0,
+        0,
+        1940,
+        1354
+      ],
+      "dimensions": [
+        1940,
+        1354
+      ],
+      "sha256": "e959f69ddc3796114bcbccf74b7064b21739daf3d54507c98c74e8df1371d8d9",
+      "processing": "Converted from supplied WebP to PNG; decoded RGB pixels preserved. Local synthetic acceptance paths remain visible."
+    },
+    {
+      "file": "02-presentation-selection.png",
+      "description": "Evidence Narrative and Legacy presentation choices in the desktop application.",
+      "original_filename": "a(20261202-011749).webp",
+      "original_sha256": "b8f8d21270a48807d691be84a2a51da9e49ed96dea6f1a384a85b8f77622d6fb",
+      "original_dimensions": [
+        1940,
+        1354
+      ],
+      "crop_box": [
+        0,
+        0,
+        1940,
+        1354
+      ],
+      "dimensions": [
+        1940,
+        1354
+      ],
+      "sha256": "cd381c2fe8b48ce8924ae9cfe59cffdacb9ac0da094aab8005460f4e2fba209a",
+      "processing": "Converted from supplied WebP to PNG; decoded RGB pixels preserved. Local synthetic acceptance paths remain visible."
+    },
+    {
+      "file": "03-branded-inventory-report.png",
+      "description": "Branded report header, limitations and Flux findings.",
+      "original_filename": "a(20261202-010145).webp",
+      "original_sha256": "96d7b12e69270de3de029a5141d2e78f8ab4b16c2e415beae2d4c5106099a2e9",
+      "original_dimensions": [
+        2020,
+        2048
+      ],
+      "crop_box": [
+        0,
+        151,
+        2020,
+        2048
+      ],
+      "dimensions": [
+        2020,
+        1897
+      ],
+      "sha256": "ad1fb15f7211042f7cc7a0cf8c9886b3c4b644e866b6a6d696465fa0be93f9ba",
+      "processing": "Browser chrome and, for source register, clipped preceding commentary removed; no report content altered."
+    },
+    {
+      "file": "04-source-attribution.png",
+      "description": "Source register with producers, native contracts, payload digests and validation levels.",
+      "original_filename": "b(8).webp",
+      "original_sha256": "3f3e53194526887196c8e2037101d6d8bcb947255e2cc724ae5e4355d5da90b7",
+      "original_dimensions": [
+        2020,
+        2048
+      ],
+      "crop_box": [
+        0,
+        241,
+        2020,
+        2048
+      ],
+      "dimensions": [
+        2020,
+        1807
+      ],
+      "sha256": "fc16f81d02a04ee2c85399a091f07013fe252d08a7702af093826edbffda5f9f",
+      "processing": "Browser chrome and, for source register, clipped preceding commentary removed; no report content altered."
+    },
+    {
+      "file": "05-verified-report.png",
+      "description": "Desktop verification of the integrated report, with report filename and SHA-256.",
+      "original_filename": "e.webp",
+      "original_sha256": "3add7bd85483e5bde3686faeb83ee04ea04d540b8ee68cdf29b5522d436272b3",
+      "original_dimensions": [
+        1940,
+        1354
+      ],
+      "crop_box": [
+        0,
+        0,
+        1940,
+        1354
+      ],
+      "dimensions": [
+        1940,
+        1354
+      ],
+      "sha256": "0905e82b0c6f931b1c88e7c8f11e5a98533c5b92a2c2641bbdde1e04d45d51dc",
+      "processing": "Converted from supplied WebP to PNG; decoded RGB pixels preserved. Local synthetic acceptance paths remain visible."
+    },
+    {
+      "file": "06-historical-compatibility.png",
+      "description": "Legacy definition and successful verification of the historical HTML export.",
+      "original_filename": "a(20261202-012019).webp",
+      "original_sha256": "6459c007ac3c14110e3ffc4e40f0a920f1a653f6a89481d4eb6c59a54ee6ad59",
+      "original_dimensions": [
+        1940,
+        1354
+      ],
+      "crop_box": [
+        0,
+        0,
+        1940,
+        1354
+      ],
+      "dimensions": [
+        1940,
+        1354
+      ],
+      "sha256": "fa06f7bdd2bc43344813cb66e96ed8b691a4c7b1a381059d9d8c5cba39e31282",
+      "processing": "Converted from supplied WebP to PNG; decoded RGB pixels preserved. Local synthetic acceptance paths remain visible."
+    },
+    {
+      "file": "07-ecosystem-integration.png",
+      "description": "Flux record counts, Quantix 17-item reorder point, Unknown on-hand stock and request lineage.",
+      "original_filename": "c(4).webp",
+      "original_sha256": "f3fa6579d5d49b24629cc788f1917c0ee6b3c75f463101d946912afc4463b0de",
+      "original_dimensions": [
+        2020,
+        2048
+      ],
+      "crop_box": [
+        0,
+        151,
+        2020,
+        2048
+      ],
+      "dimensions": [
+        2020,
+        1897
+      ],
+      "sha256": "3d2d5f67d684517508bf6ed8db997a834ddb12cb3b4650697d97d925b24c818a",
+      "processing": "Browser chrome and, for source register, clipped preceding commentary removed; no report content altered."
+    }
+  ]
+}

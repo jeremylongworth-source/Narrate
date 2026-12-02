@@ -28,6 +28,9 @@
                                AutomationProperties.HeadingLevel="Level1"/>
                     <TextBlock Text="Load the example definition and its stock-count evidence. Choose a new filename in a writable folder when you export." TextWrapping="Wrap" Margin="0,0,0,8"/>
                     <TextBlock Text="Choose Export HTML, then Verify HTML. The report shows 17 observed items and an unknown expected count." TextWrapping="Wrap" Margin="0,0,0,16"/>
+                    <TextBlock Text="Report presentation" FontWeight="SemiBold" Margin="0,0,0,8"
+                               AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock Text="New drafts use Evidence Narrative. The included historical example retains Legacy presentation. To change presentation, select a profile, choose Apply presentation, and save a new definition beside its evidence. Preview, export, and verify use the exact saved definition. Select the HTML exported from that definition when verifying. Earlier files are not overwritten." TextWrapping="Wrap" Margin="0,0,0,16"/>
                     <TextBlock Text="Keyboard controls" FontWeight="SemiBold" Margin="0,0,0,8"
                                AutomationProperties.HeadingLevel="Level1"/>
                     <TextBlock Text="Use Tab and Shift+Tab to move between controls. Use the arrow keys to move within a tab strip or list. Press Space to activate a focused button or toggle a checkbox. Press Esc to close Help. In the main window, press F6 to focus the latest status message."
