@@ -7,10 +7,12 @@ Use [GitHub issues](https://github.com/jeremylongworth-source/Narrate/issues) fo
 Follow the build and environment instructions in [README.md](README.md). Use the documented test prerequisites and run:
 
 ```powershell
-python -B -m unittest test_smoke -v
+python -B -m unittest test_smoke test_narrate_rendering -v
 ```
 
 Verify source and digest attribution, missing evidence handling, standalone HTML export and replay verification. Add regression tests where appropriate. Do not use confidential production data in tests or examples. Document user-facing changes and any compatibility implications.
+
+Read the [reporting methodology](docs/reporting-methodology.md). Preserve historical HTML replay and test new rendering profiles explicitly. Model-only rendering is not equivalent to source-backed verification. Retain source attribution and distinguish recorded claims from commentary.
 
 ## Review
 
