@@ -1,0 +1,23 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "PMGate Narrate",
+  "description": "Windows desktop and Python tools for turning local JSON evidence into standalone HTML reports with versioned presentation profiles.",
+  "folders": [
+    "docs"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "changelog.md",
+    "CHANGELOG.mdx",
+    "changelog.mdx",
+    "LICENSE.md",
+    "license.md",
+    "CODE_OF_CONDUCT.md",
+    "code_of_conduct.md",
+    "NEWS.md",
+    "publishing-checklist.md"
+  ],
+  "rules": [
+    "Match the presentation profile to the report definition version. A rendered report does not establish approval or external schema certification."
+  ]
+}
